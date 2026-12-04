@@ -12,6 +12,7 @@ import app.orchard.tv.apps.IconLibrary
 import app.orchard.tv.guard.GuardSetup
 import app.orchard.tv.system.DeviceClass
 import app.orchard.tv.wallpaper.AerialQuality
+import app.orchard.tv.wallpaper.UsbOrder
 import java.security.MessageDigest
 
 /**
@@ -223,6 +224,12 @@ object AerialSettings {
     /** Which of Apple's files the aerial screensaver plays; Auto is the best this TV decodes (issues #198, #217). */
     var aerialQuality by mutableStateOf(AerialQuality.Auto); private set
 
+    /**
+     * The order the USB video screensaver plays in (wallpaper/UsbVideos.kt): shuffled, as the
+     * owner's own videos have always played, or by name for a drive laid out as a sequence.
+     */
+    var usbOrder by mutableStateOf(UsbOrder.Shuffle); private set
+
     var effects by mutableStateOf(Effects.Auto); private set
 
     /** This TV counts as low-end for [Effects.Auto]; see DeviceClass. */
@@ -272,6 +279,7 @@ object AerialSettings {
         backStartsScreensaver = prefs.getBoolean("back_starts_screensaver", true)
         screensaverMinutes = prefs.getInt("screensaver_minutes", DEFAULT_SCREENSAVER_MINUTES)
         aerialQuality = AerialQuality.of(prefs.getString("aerial_quality", null))
+        usbOrder = UsbOrder.of(prefs.getString("usb_order", null))
         effects = Effects.of(prefs.getString("effects", null))
         lowEnd = DeviceClass.lowEnd(app)
     }
@@ -403,6 +411,11 @@ object AerialSettings {
     fun chooseAerialQuality(quality: AerialQuality) {
         aerialQuality = quality
         app.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit { putString("aerial_quality", quality.key) }
+    }
+
+    fun chooseUsbOrder(order: UsbOrder) {
+        usbOrder = order
+        app.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit { putString("usb_order", order.key) }
     }
 
     fun chooseScreensaverMinutes(minutes: Int) {

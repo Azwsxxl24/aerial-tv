@@ -141,6 +141,10 @@ object Diagnostics {
             appendLine("Aerials     quality=${AerialSettings.aerialQuality.key} films=${app.orchard.tv.wallpaper.AerialSet.films(context).joinToString(",") { it.id.take(8) }} cache=${used / 1_048_576}/${limit / 1_048_576} MB")
         }
         appendLine("            wallpaper=${app.orchard.tv.wallpaper.Wallpapers.selectedId.substringBefore('/')} always_moves=${AerialSettings.wallpaperAlwaysMoves} quality=${AerialSettings.aerialQuality.key} weather=${AerialSettings.showWeather} saver_clock=${AerialSettings.screensaverClock} saver_caption=${AerialSettings.screensaverCaption}")
+        // The USB video screensaver (wallpaper/UsbVideos.kt): whether the TV lets Aerial read its
+        // videos at all, and the order chosen. Without the first line a report of "it shows photos"
+        // cannot be told from "the drive has no film on it".
+        appendLine("            usb_videos permitted=${app.orchard.tv.wallpaper.UsbVideos.permitted(context)} order=${AerialSettings.usbOrder.key}")
         runCatching { app.orchard.tv.ui.home.filmGlassReport(context) }.getOrNull()?.let { appendLine("            film glass $it") }
         runCatching { app.orchard.tv.weather.Weather.diagnostics() }.getOrNull()?.let { appendLine("Weather     $it") }
         appendLine("```")

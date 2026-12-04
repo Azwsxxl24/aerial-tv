@@ -21,9 +21,13 @@
          which some firmwares lack (Xiaomi MiTV-MFTR0), so its dex metadata is not lost. -->
     <uses-permission android:name="android.permission.UPDATE_PACKAGES_WITHOUT_USER_ACTION" />
     <!-- Some Android 5/6 TV firmwares deny even their app-specific external cache without these.
-         Requested at runtime on Android 6 only when the update directory is not writable (#592). -->
-    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="23" />
+         Requested at runtime on Android 6 only when the update directory is not writable (#592).
+         READ is also what the USB video screensaver needs to query MediaStore on Android 7-12
+         (wallpaper/UsbVideos.kt): at maxSdkVersion 23 nothing on those TVs could be read. -->
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" />
     <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="23" />
+    <!-- Android 13+: the videos on a USB drive, through MediaStore. Never read by file path. -->
+    <uses-permission android:name="android.permission.READ_MEDIA_VIDEO" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <!-- Both granted only over ADB by tools/install.sh, never requested in the app:
          - WRITE_SECURE_SETTINGS lets Aerial turn Home Guard back on after firmwares that

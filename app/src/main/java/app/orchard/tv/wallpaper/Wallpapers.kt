@@ -52,6 +52,13 @@ enum class ScreensaverMode(val key: String) {
     Aerial("aerial"), Photos("photos"), Clock("clock"), Videos("videos"), System("system"),
 
     /**
+     * The videos Android has indexed on a USB drive or the TV's own storage, played in place
+     * (wallpaper/UsbVideos.kt). Not "Videos", which are the owner's films sent from the phone and
+     * kept on the TV: those have a library, a size budget and a delete button, and this has none.
+     */
+    Usb("usb"),
+
+    /**
      * No screensaver: when the time comes the TV goes to sleep, through the guard
      * (HomeGuardService.sleep, issue #1436). Offered only where the guard can; where it cannot
      * when the time comes, the clock shows instead.

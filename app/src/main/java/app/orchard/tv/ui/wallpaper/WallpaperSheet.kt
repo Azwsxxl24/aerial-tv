@@ -102,6 +102,8 @@ import app.orchard.tv.wallpaper.AerialQuality
 import app.orchard.tv.wallpaper.AerialSet
 import app.orchard.tv.wallpaper.AerialStream
 import app.orchard.tv.wallpaper.ScreensaverMode
+import app.orchard.tv.wallpaper.UsbOrder
+import app.orchard.tv.wallpaper.UsbVideos
 import app.orchard.tv.system.SystemScreensaver
 import app.orchard.tv.wallpaper.Wallpaper
 import app.orchard.tv.wallpaper.WallpaperKind
@@ -336,6 +338,11 @@ fun WallpaperSheet(
                         R.string.ss_kind,
                         when {
                             mode == ScreensaverMode.Videos -> stringResource(R.string.ss_videos_hint)
+                            mode == ScreensaverMode.Usb -> stringResource(
+                                // Without the permission the drive's films cannot be listed at all:
+                                // say so here rather than leave the owner with photos and no reason.
+                                if (remember { UsbVideos.permitted(context) }) R.string.ss_usb_hint else R.string.ss_usb_no_permission,
+                            )
                             mode == ScreensaverMode.System -> stringResource(R.string.ss_system_hint)
                             mode == ScreensaverMode.Sleep -> stringResource(R.string.ss_sleep_hint)
                             // Following the wallpaper is what the chosen mode does until one is picked.
@@ -369,6 +376,13 @@ fun WallpaperSheet(
                         R.string.ss_show_time, stringResource(R.string.ss_show_time_hint), note,
                         listOf(true to R.string.st_on, false to R.string.st_off),
                         AerialSettings.screensaverClock, AerialSettings::chooseScreensaverClock,
+                    )
+                    // The drive's films are read afresh each time the screensaver comes up, so the
+                    // order chosen here is all there is to set.
+                    if (Wallpapers.screensaver == ScreensaverMode.Usb) Choices(
+                        R.string.ss_usb_order, null, note,
+                        listOf(UsbOrder.Shuffle to R.string.ss_usb_shuffle, UsbOrder.InOrder to R.string.ss_usb_in_order),
+                        AerialSettings.usbOrder, AerialSettings::chooseUsbOrder,
                     )
                     if (Wallpapers.screensaver == ScreensaverMode.Aerial || Wallpapers.screensaver == ScreensaverMode.Photos) Choices(
                         R.string.ss_show_caption, stringResource(R.string.ss_show_caption_hint), note,
@@ -838,15 +852,20 @@ private fun ScreensaverChoice(onStart: () -> Unit, onFocusMode: (ScreensaverMode
         ScreensaverMode.Photos to R.string.ss_photos,
         ScreensaverMode.Clock to R.string.ss_clock,
         ScreensaverMode.Videos to R.string.ss_videos,
+        ScreensaverMode.Usb to R.string.ss_usb,
         ScreensaverMode.System to R.string.ss_system,
     ).let { if (sleep) it + (ScreensaverMode.Sleep to R.string.ss_sleep) else it }
     val hasStart = Wallpapers.screensaver != ScreensaverMode.Sleep
     // The choice first, then the action that tries it.
     // Six choices with Standby: narrower chips and gaps, so the row's label keeps its room.
-    Row(horizontalArrangement = Arrangement.spacedBy(if (sleep) 8.dp else 10.dp)) {
+    // Seven now (USB videos), so the chips go compact with Standby as they already did, and the
+    // row wraps rather than push the "Start Now" button off the sheet: the first version on a TCL
+    // squeezed the "type" label out of the row entirely (issue #1615).
+    val compact = sleep || modes.size > 6
+    Row(horizontalArrangement = Arrangement.spacedBy(if (compact) 8.dp else 10.dp)) {
         modes.forEachIndexed { index, (mode, label) ->
             Chip(
-                stringResource(label), on = Wallpapers.screensaver == mode, compact = sleep,
+                stringResource(label), on = Wallpapers.screensaver == mode, compact = compact,
                 onFocused = { onFocusMode(mode) },
                 rowStart = index == 0, rowEnd = !hasStart && index == modes.lastIndex,
             ) { Wallpapers.chooseScreensaver(mode) }

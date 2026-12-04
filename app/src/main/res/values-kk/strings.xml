@@ -251,6 +251,12 @@
     <string name="tile_kids">Балаларға</string>
     <string name="ss_videos">Бейне</string>
     <string name="ss_videos_hint">Телефон бетінен MP4 немесе MOV қосыңыз. Интернетсіз ойнатылады; бейне болмаса, фотолар көрсетіледі.</string>
+    <string name="ss_usb">USB бейнелері</string>
+    <string name="ss_usb_hint">USB жинақтағыштағы немесе теледидар жадындағы бейнелер, кезекпен. Оқу рұқсаты қажет; бейне болмаса, фотолар көрсетіледі.</string>
+    <string name="ss_usb_order">Реті</string>
+    <string name="ss_usb_shuffle">Кездейсоқ</string>
+    <string name="ss_usb_in_order">Аты бойынша</string>
+    <string name="ss_usb_no_permission">Aerial-дің теледидар бейнелерін оқуға рұқсаты жоқ. Оны ADB арқылы беріңіз немесе басқа экран сақтағышты таңдаңыз.</string>
     <string name="ss_system">Жүйелік</string>
     <string name="ss_system_hint">Теледидардың өз экран сақтағышы (мысалы, Xiaomi суреттері). Aerial өзінікін көрсетпейді.</string>
     <string name="wp_videos_note">Телефоннан жіберілген өз бейнелеріңіз: дыбыссыз, бірінен соң бірі. Аэрожиын сияқты қозғалады және ағымдағы кадрда тоқтайды.</string>

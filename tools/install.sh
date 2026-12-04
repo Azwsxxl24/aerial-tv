@@ -132,6 +132,10 @@ restart_aerial() {
 grant() {
   adb shell pm grant "$PKG" android.permission.ACCESS_FINE_LOCATION 2>/dev/null || true   # Wi-Fi name
   adb shell pm grant "$PKG" android.permission.WRITE_SECURE_SETTINGS 2>/dev/null || true  # keep Home Guard (and ADB) on
+  # The videos on a USB drive, through MediaStore (wallpaper/UsbVideos.kt). One of the two is the
+  # right one for the TV's Android; the other is unknown there and is refused, which is fine.
+  adb shell pm grant "$PKG" android.permission.READ_MEDIA_VIDEO 2>/dev/null || true       # Android 13+
+  adb shell pm grant "$PKG" android.permission.READ_EXTERNAL_STORAGE 2>/dev/null || true  # Android 7-12
   adb shell appops set "$PKG" SYSTEM_ALERT_WINDOW allow 2>/dev/null || true             # open Aerial after boot
   adb shell appops set "$PKG" WRITE_SETTINGS allow 2>/dev/null || true                  # brightness
   adb shell appops set "$PKG" REQUEST_INSTALL_PACKAGES allow 2>/dev/null || true        # update from Control Center

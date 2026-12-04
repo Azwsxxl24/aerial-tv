@@ -108,19 +108,24 @@ class PhoneServer private constructor(private val context: Context, private val 
                     onMain { Wallpapers.chooseScreensaver(mode) }
                     json(state())
                 }
-                session.method == Method.POST && path == "/api/setting" -> {
-                    // The few on/off settings the phone page shows, as Personalize does.
-                    val f = form(session)
-                    val on = f["on"] == "1"
-                    val known = when (f["key"]) {
-                        "wallpaperAlwaysMoves" -> { onMain { AerialSettings.chooseWallpaperAlwaysMoves(on) }; true }
-                        "showWeather" -> { onMain { AerialSettings.chooseShowWeather(on) }; true }
-                        "screensaverClock" -> { onMain { AerialSettings.chooseScreensaverClock(on) }; true }
-                        "screensaverCaption" -> { onMain { AerialSettings.chooseScreensaverCaption(on) }; true }
-                        else -> false
-                    }
-                    json(state().put("saved", known))
+            session.method == Method.POST && path == "/api/setting" -> {
+                // The few on/off settings the phone page shows, as Personalize does.
+                val f = form(session)
+                val on = f["on"] == "1"
+                val known = when (f["key"]) {
+                    "wallpaperAlwaysMoves" -> { onMain { AerialSettings.chooseWallpaperAlwaysMoves(on) }; true }
+                    "showWeather" -> { onMain { AerialSettings.chooseShowWeather(on) }; true }
+                    "screensaverClock" -> { onMain { AerialSettings.chooseScreensaverClock(on) }; true }
+                    "screensaverCaption" -> { onMain { AerialSettings.chooseScreensaverCaption(on) }; true }
+                    else -> false
                 }
+                json(state().put("saved", known))
+            }
+            session.method == Method.POST && path == "/api/usb/order" -> {
+                val order = UsbOrder.of(form(session)["order"])
+                onMain { AerialSettings.chooseUsbOrder(order) }
+                json(state().put("saved", true))
+            }
                 session.method == Method.POST && path == "/api/focus" -> {
                     val style = FocusStyle.of(form(session)["style"])
                     onMain { AerialSettings.chooseFocusStyle(style) }
@@ -262,6 +267,10 @@ class PhoneServer private constructor(private val context: Context, private val 
                 ScreensaverVideos.all(context).forEach { put(JSONObject().put("id", it.id).put("name", it.name)) }
             })
             .put("videoRoom", ScreensaverVideos.room(context))
+            // The USB video screensaver: what it plays, and whether it may read the TV's videos at
+            // all (the page says so rather than offer a choice that would show photos).
+            .put("usbOrder", AerialSettings.usbOrder.key)
+            .put("usbPermitted", UsbVideos.permitted(context))
             .put("focusStyle", AerialSettings.focusStyle.key)
             .put("kids", kidsState())
             .put("wallpaperAlwaysMoves", AerialSettings.wallpaperAlwaysMoves)

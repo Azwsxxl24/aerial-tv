@@ -251,6 +251,12 @@
     <string name="tile_kids">Дітям</string>
     <string name="ss_videos">Відео</string>
     <string name="ss_videos_hint">Додайте MP4 або MOV зі сторінки на телефоні. Перегляд без мережі; якщо відео недоступні, показуються фото.</string>
+    <string name="ss_usb">Відео з USB</string>
+    <string name="ss_usb_hint">Відео з USB-накопичувача або з пам\'яті телевізора, по черзі. Потрібен дозвіл на читання; якщо відео недоступні, показуються фото.</string>
+    <string name="ss_usb_order">Порядок</string>
+    <string name="ss_usb_shuffle">Випадково</string>
+    <string name="ss_usb_in_order">За назвою</string>
+    <string name="ss_usb_no_permission">У Aerial немає дозволу на читання відео телевізора. Надайте його через ADB або виберіть іншу заставку.</string>
     <string name="ss_system">Системна</string>
     <string name="ss_system_hint">Заставка самого телевізора, як задумав виробник (наприклад, картини Xiaomi). Aerial свою не показує.</string>
     <string name="wp_videos_note">Ваші відео, надіслані з телефона: без звуку, одне за одним. Рухаються як аерозйомка і зупиняються на поточному кадрі.</string>

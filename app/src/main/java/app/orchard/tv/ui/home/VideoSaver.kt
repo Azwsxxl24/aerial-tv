@@ -1,5 +1,6 @@
 package app.orchard.tv.ui.home
 
+import android.net.Uri
 import android.os.SystemClock
 import android.view.SurfaceHolder
 import androidx.compose.foundation.layout.Box
@@ -29,10 +30,11 @@ import androidx.media3.common.VideoSize
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.DefaultLoadControl
 import androidx.media3.exoplayer.ExoPlayer
+import app.orchard.tv.settings.AerialSettings
 import app.orchard.tv.ui.components.FilmSlot
 import app.orchard.tv.system.DiagLog
-import app.orchard.tv.wallpaper.ScreensaverVideo
 import app.orchard.tv.wallpaper.ScreensaverVideos
+import app.orchard.tv.wallpaper.UsbVideos
 import app.orchard.tv.wallpaper.Wallpapers
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -51,18 +53,39 @@ internal fun VideoSaver(steps: SharedFlow<Int>, leaving: Boolean = false, onUnav
     val context = LocalContext.current
     val start = remember { if (Wallpapers.isVideo()) HomeVideo.start() else null }
     val wallpaper = remember { Wallpapers.isVideo() }
-    val films by produceState<List<ScreensaverVideo>?>(null) {
+    val films by produceState<List<Playable>?>(null) {
         value = withContext(Dispatchers.IO) {
             (if (wallpaper) Wallpapers.videoFilms() else emptyList()).ifEmpty { ScreensaverVideos.all(context).shuffled() }
+                .map { Playable(it.id, it.file.toUri()) }
         }
     }
     LocalFilms(films, start, follows = wallpaper, leaving, steps, onUnavailable)
 }
 
+/**
+ * The videos Android has indexed on a USB drive or the TV's own storage (wallpaper/UsbVideos.kt),
+ * played in place from their `content://` addresses: nothing is copied onto the TV. Read afresh
+ * every time the screensaver comes up, so a drive plugged in or taken out while Home was up is
+ * seen as it is now. There is no wallpaper to carry on from, so [LocalFilms] follows none.
+ */
+@Composable
+internal fun UsbVideoSaver(steps: SharedFlow<Int>, onUnavailable: () -> Unit) {
+    val context = LocalContext.current
+    val films by produceState<List<Playable>?>(null) {
+        value = withContext(Dispatchers.IO) {
+            UsbVideos.all(context, AerialSettings.usbOrder).map { Playable("usb:${it.id}", it.uri) }
+        }
+    }
+    LocalFilms(films, start = null, follows = false, leaving = false, steps, onUnavailable)
+}
+
+/** One film the screensaver plays, wherever it is kept: [id] tells the two sources apart. */
+internal data class Playable(val id: String, val uri: Uri)
+
 @androidx.annotation.OptIn(UnstableApi::class)
 @Composable
 private fun LocalFilms(
-    films: List<ScreensaverVideo>?,
+    films: List<Playable>?,
     start: Pair<String, Long>?,
     /** Over the owner's video wallpaper: Home comes back on where this got to. */
     follows: Boolean,
@@ -174,7 +197,7 @@ private fun LocalFilms(
         val first = list.indexOfFirst { it.id == start?.first }
         if (first >= 0) DiagLog.i("local screensaver goes on from the wallpaper: ${start?.first} at ${start?.second} ms")
         player.setMediaItems(
-            list.map { MediaItem.Builder().setUri(it.file.toUri()).setMediaId(it.id).build() },
+            list.map { MediaItem.Builder().setUri(it.uri).setMediaId(it.id).build() },
             first.coerceAtLeast(0),
             if (first >= 0) start?.second ?: 0L else 0L,
         )

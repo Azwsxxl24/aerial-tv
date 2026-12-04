@@ -16,6 +16,7 @@ import app.orchard.tv.ui.components.DiagLayers
 import app.orchard.tv.ui.components.UhdCanvas
 import app.orchard.tv.wallpaper.AerialQuality
 import app.orchard.tv.wallpaper.ScreensaverMode
+import app.orchard.tv.wallpaper.UsbOrder
 import app.orchard.tv.wallpaper.Wallpapers
 import kotlinx.coroutines.launch
 
@@ -140,6 +141,11 @@ class ConfigReceiver : BroadcastReceiver() {
             layout.forEach { (key, choose) -> choose(intent.getBooleanExtra(key, false)) }
         }
         if (intent.hasExtra("preview_apps")) AerialSettings.previewApps = intent.getIntExtra("preview_apps", 0).coerceAtLeast(0)
+        // ... --es usb_order shuffle|in_order   (the USB video screensaver's order)
+        if (intent.hasExtra("usb_order")) {
+            AerialSettings.init(context)
+            AerialSettings.chooseUsbOrder(UsbOrder.of(intent.getStringExtra("usb_order")))
+        }
         if (intent.hasExtra("home_columns")) {
             AerialSettings.init(context)
             AerialSettings.chooseHomeColumns(intent.getIntExtra("home_columns", 5))
