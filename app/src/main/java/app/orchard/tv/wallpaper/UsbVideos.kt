@@ -2,10 +2,12 @@ package app.orchard.tv.wallpaper
 
 import android.content.ContentUris
 import android.content.Context
+import android.content.pm.PackageManager
 import android.database.Cursor
 import android.net.Uri
 import android.os.Build
 import android.provider.MediaStore
+import androidx.core.content.ContextCompat
 import app.orchard.tv.system.DiagLog
 
 /**
@@ -116,11 +118,13 @@ object UsbVideos {
     /**
      * Whether the permission to read the TV's videos is held. On Android 13 and later that is
      * READ_MEDIA_VIDEO, before it READ_EXTERNAL_STORAGE. A TV with neither shows photos instead.
+     * Through ContextCompat, as everywhere else here: Context.checkSelfPermission is Android 6 and
+     * later, and Aerial runs from Android 5.0 (apps/StandIn.kt).
      */
     fun permitted(context: Context): Boolean {
         val permission = if (Build.VERSION.SDK_INT >= 33) "android.permission.READ_MEDIA_VIDEO"
         else "android.permission.READ_EXTERNAL_STORAGE"
-        return context.checkSelfPermission(permission) == android.content.pm.PackageManager.PERMISSION_GRANTED
+        return ContextCompat.checkSelfPermission(context, permission) == PackageManager.PERMISSION_GRANTED
     }
 
     /**
